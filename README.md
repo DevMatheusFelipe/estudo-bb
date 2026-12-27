@@ -19,7 +19,7 @@ Material independente, sem ligação com o Banco do Brasil, com as bancas ou com
 | `firestore.rules` | Regras de segurança do banco |
 | `acao.html` | Página de retorno dos e-mails de conta |
 
-Não há etapa de build. Para testar: `python3 -m http.server` na pasta.
+Não há etapa de build. Ao mudar um `.js`, troque também o `?v=` dele em `index.html`, para o navegador não usar a cópia antiga. Para testar: `python3 -m http.server` na pasta.
 
 ## Como o cronograma se adapta
 
