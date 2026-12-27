@@ -1,0 +1,18 @@
+rules_version = '2';
+// Estudo para o BB (Cloud Firestore).
+// Só contas com e-mail confirmado entram, e cada pessoa lê e grava apenas o próprio progresso.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function eu(uid) {
+      return request.auth != null && request.auth.token.email_verified == true && request.auth.uid == uid;
+    }
+    match /data/users/{uid}/estado {
+      allow read, delete: if eu(uid);
+      allow create, update: if eu(uid)
+        && request.resource.data.keys().hasOnly(['json', 'u'])
+        && request.resource.data.json is string
+        && request.resource.data.json.size() < 400000
+        && request.resource.data.u is number;
+    }
+  }
+}
