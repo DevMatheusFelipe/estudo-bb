@@ -2,9 +2,9 @@
 const META={VN:13,IF:12,CB:9,PT:9,MF:4,MA:4,AT:4,IN:3};
 const RV=[1,7,30,45];
 const FASES=[
-{k:'base',n:'Base',s:6,m:[.6,.25,.15],alvo:.6,sim:0,o:'Passar uma vez por todos os assuntos, dos que mais valem para os que menos valem.',r:'Leia o resumo, feche e resolva as questões no mesmo bloco. Não espere terminar a teoria para começar as provas.',f:'Avance quando tiver lido todos os assuntos e acertar 60% no geral.'},
-{k:'cons',n:'Consolidação',s:5,m:[.2,.5,.3],alvo:.75,sim:2,o:'Trocar leitura por questões e atacar os assuntos em que você mais erra.',r:'Misture matérias no mesmo dia. Uma redação por semana e um simulado a cada duas semanas.',f:'Avance com 75% nas questões e nenhum assunto de peso abaixo de 60%.'},
-{k:'des',n:'Desempenho',s:4,m:[.05,.55,.4],alvo:.85,sim:1,o:'Simular a prova inteira e corrigir o que ela mostrar.',r:'Um simulado por semana, em cinco horas e com redação. O dia seguinte é só de correção e erros.',f:'Alvo: dois simulados seguidos com 84 pontos ou mais.'},
+{k:'base',n:'Base',s:6,m:[.6,.25,.15],alvo:.6,sim:0,o:'Passar uma vez por todos os assuntos, dos que mais valem para os que menos valem.',r:'Leia o resumo, feche e resolva as questões no mesmo bloco. Não espere terminar a teoria para começar as provas.',f:'Você avança ao ler tudo o que já caiu no BB, resolver 100 questões e acertar 60%, a partir da terceira semana.'},
+{k:'cons',n:'Consolidação',s:5,m:[.2,.5,.3],alvo:.75,sim:2,o:'Trocar leitura por questões e atacar os assuntos em que você mais erra.',r:'Misture matérias no mesmo dia. Uma redação por semana e um simulado a cada duas semanas.',f:'Você avança com 250 questões e 75% de acerto recente.'},
+{k:'des',n:'Desempenho',s:4,m:[.05,.55,.4],alvo:.85,sim:1,o:'Simular a prova inteira e corrigir o que ela mostrar.',r:'Um simulado por semana, em cinco horas e com redação. O dia seguinte é só de correção e erros.',f:'Você avança com dois simulados do BB seguidos em 84 pontos ou mais.'},
 {k:'pol',n:'Polimento',s:1,m:[0,.3,.7],alvo:.85,sim:0,o:'Chegar descansado, com o conteúdo à mão.',r:'Reduza as horas em cerca de 40%. Só revisão, erros marcados e leis curtas. Nada de assunto novo.',f:'O último simulado fica para sete dias antes. Na véspera, separe documento e caneta e durma.'}];
 const SIMS=['a23','a21','cx24','b21','ba24','c21','b23','c23'],RESERVA=['b23','c23'];
 const CAMADAS=[

@@ -1,6 +1,6 @@
 # Estudo para o BB
 
-Plataforma de estudo para o concurso do Banco do Brasil: estratégia em fases, revisão espaçada, resumos, análise de 834 questões de provas reais com gabarito, simulados com a nota do edital e redação.
+Plataforma de estudo para o concurso do Banco do Brasil: cronograma que se adapta ao desempenho, revisão espaçada, resumos, análise de 834 questões de provas reais com gabarito, simulados com a nota do edital e redação.
 
 Endereço: https://devmatheusfelipe.github.io/estudo-bb/
 
@@ -20,6 +20,10 @@ Material independente, sem ligação com o Banco do Brasil, com as bancas ou com
 | `acao.html` | Página de retorno dos e-mails de conta |
 
 Não há etapa de build. Para testar: `python3 -m http.server` na pasta.
+
+## Como o cronograma se adapta
+
+O plano cobre hoje e os seis dias seguintes e é refeito a cada dia. Os dias à frente também mudam depois de 8 respostas novas, de uma leitura ou de um simulado. Entram na conta: distância entre o acerto e a meta de cada matéria, acerto recente por assunto (questão antiga ou repetida pesa menos), revisões vencidas e a parte do plano cumprida nos últimos sete dias de estudo. Sem data de prova, a fase muda por desempenho; com data, segue o calendário.
 
 ## Contas e banco de dados
 
