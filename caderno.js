@@ -145,9 +145,11 @@ async function questao(p,n,papel){const C=await abre(p),A=C.alt,q=C.q[A?+A.m[n-p
  const alt=[];for(let i=0;i<5;i++){const m=mk[i],par=mk[i+1]&&mk[i+1].k===m.k&&Math.abs(mk[i+1].y-m.y)<3?mk[i+1]:null,px=mk.find((o,t)=>t>i&&(o.k!==m.k||o.y>m.y+3)),pd=mk[i-1]&&mk[i-1].k===m.k&&Math.abs(mk[i-1].y-m.y)<3;
   const its=l.slice(m.j,i<4?mk[i+1].j:q.fim+1).map((o,t)=>t?o:{...o,s:o.s.replace(/^\s*\([A-E]\)\s*/,''),x:o.x+(o.w>m.w?m.w+2:0),w:Math.max(0,o.w-m.w-2)}).filter(o=>o.s.trim()&&(xs==null||o.x<xs-2));
   let ht=!papel&&!par&&!pd&&!alta&&its.length&&(xs!=null||!await figura(C,{k:m.k,y:topo(m)},px?{k:px.k,y:topo(px)}:{k:ult.k,y:ult.y+4}))?await texto(C,its):null;
-  alt.push({m,its,h:ht,fim:px?(alta&&px.k!==m.k?{k:m.k,y:C.fx[m.k].y1}:{k:px.k,y:cor[i+1]??cima.get(px)}):{k:ult.k,y:base},de:{k:m.k,y:cor[i]??cima.get(m)},o:{sobe:!alta,sobeFim:!!px&&!alta,tapa:[m],...(pd?{x0:m.x-1}:{}),...(par?{x1:par.x-2}:xs!=null?{x1:xs-3}:{})}})}
+  // em fração, o numerador vem antes da letra na página: para leitura em voz alta, vale a posição
+  const y0=cima.get(m),nx=mk[i+1]?.k===m.k?mk[i+1]:null,ler=y0<topo(m)-1.5&&!alta?l.filter(o=>o.k===m.k&&o!==l[m.j]&&o.y>y0&&(nx?o.y<=cima.get(nx)+2:o.y<=base)&&(xs==null||o.x<xs-2)).sort((a,b)=>a.y-b.y||a.x-b.x):its;
+  alt.push({m,its,ler,h:ht,fim:px?(alta&&px.k!==m.k?{k:m.k,y:C.fx[m.k].y1}:{k:px.k,y:cor[i+1]??cima.get(px)}):{k:ult.k,y:base},de:{k:m.k,y:cor[i]??cima.get(m)},o:{sobe:!alta,sobeFim:!!px&&!alta,tapa:[m],...(pd?{x0:m.x-1}:{}),...(par?{x1:par.x-2}:xs!=null?{x1:xs-3}:{})}})}
  const todas=alt.every(a=>a.h);
- const R=[];for(const a of alt)R.push({h:todas?a.h.replace(/^<p>|<\/p>$/g,'').replace(/<\/p><p>/g,'<br>'):'',c:todas?null:await recorta(C,a.de,a.fim,a.o),t:plano(a.its)});
+ const R=[];for(const a of alt)R.push({h:todas?a.h.replace(/^<p>|<\/p>$/g,'').replace(/<\/p><p>/g,'<br>'):'',c:todas?null:await recorta(C,a.de,a.fim,a.o),t:plano(a.ler)});
  const ap=q.ap?await recorta(C,{k:q.ap.de.k,y:topo(q.ap.de)-2},{k:q.ap.ate.k,y:topo(q.ap.ate)-2}):null;
  return{enun,alt:A?[...A.l].map(x=>R['ABCDE'.indexOf(x)]):R,ap,recorte:!h||!todas,num:q.n}}
 window.CADERNO={abre,usa,questao,tem:async p=>!!(await pega(p.id)),semRede:id=>SEM_REDE.includes(id)};
