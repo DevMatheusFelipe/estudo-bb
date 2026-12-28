@@ -18,12 +18,12 @@ function abre(p){return mem[p.id]||=(async()=>{let b=await pega(p.id),novo=false
  const c=await le(p,b.slice(0));if(novo)guarda(p.id,b);return c})().catch(e=>{delete mem[p.id];throw e})}
 // arquivo escolhido por quem estuda: só entra se for mesmo o caderno esperado
 async function usa(p,file){const b=await file.arrayBuffer();let c;try{c=await le(p,b.slice(0))}catch(e){throw Error(e.message==='outro'?'outro':'ilegivel')}await guarda(p.id,b);mem[p.id]=Promise.resolve(c);return c}
-const MARCA={a23:[/BANCO DO BRASIL/,/PROVA A/,1],b23:[/BANCO DO BRASIL/,/PROVA B/,4],c23:[/BANCO DO BRASIL/,/PROVA C/,2],be23:[/BANESTES|ESP[ÍI]RITO SANTO/,/TIPO 1/,0]};
-async function le(p,dados){const L=await pdfjs(),doc=await L.getDocument({data:dados}).promise,C={doc,pg:{},gr:{},it:[],q:{},W:0,H:0};
+const MARCA={a23:[/BANCO DO BRASIL/,/PROVA A\b/,1],b23:[/BANCO DO BRASIL/,/PROVA B\b/,4],c23:[/BANCO DO BRASIL/,/PROVA C\b/,2],be23:[/BANESTES/,/TIPO ?1/,0]};
+async function le(p,dados){const L=await pdfjs(),doc=await L.getDocument({data:dados}).promise,C={doc,hn:p.id==='be23'?8:9,pg:{},gr:{},it:[],q:{},W:0,H:0};
  for(let n=1;n<=doc.numPages;n++){const pg=await doc.getPage(n),vp=pg.getViewport({scale:1}),[t,op]=await Promise.all([pg.getTextContent(),pg.getOperatorList()]);C.W=vp.width;C.H=vp.height;
   for(const i of t.items){if(!i.str.trim()&&!i.width)continue;const [a,b,,d,e,f]=i.transform;if(Math.abs(b)>.1)continue;const y=vp.height-f+vp.viewBox[1];C.it.push({s:i.str,x:e,y,w:i.width,h:i.height||Math.abs(d),f:i.fontName,p:n})}C.gr[n]=tracos(op,vp.height)}
  const capa=C.it.filter(i=>i.p<=3).map(i=>i.s).join(' ').replace(/\s+/g,' ').toUpperCase(),m=MARCA[p.id];
- if(m&&(!m[0].test(capa)||!m[1].test(capa)))throw Error('outro');
+ if(m&&(!m[0].test(capa)||!m[1].test(capa)&&!m[1].test(capa.replace(/\s/g,''))))throw Error('outro');
  const g=+(C.it.map(i=>i.s).join(' ').toUpperCase().match(/GABARITO\s*(\d)\b/)?.[1]||0);
  if(m&&m[2]&&g&&g!==m[2]&&!(ALT[p.id]&&g===1))throw Error('outro');
  C.alt=ALT[p.id]&&g!==m[2]?ALT[p.id]:null;
@@ -41,7 +41,7 @@ function faixas(C){const M=C.W/2,F=C.F=[];C.fx={};const add=(p,b,c,y0,y1)=>{cons
   if(!cr.length){if(wd.length>3)add(p,0,null,C.T,C.B);else{add(p,0,0,C.T,C.B);add(p,0,1,C.T,C.B)}}
   else{
    // questão larga impressa sobre o traço: sai das colunas
-   const nu=it.filter(i=>/^\d{1,2}$/.test(i.s.trim())&&i.h>9&&i.x<48&&!it.some(o=>o!==i&&o.x<M&&Math.abs(o.y-i.y)<2.5)).sort((a,b)=>a.y-b.y);
+   const nu=it.filter(i=>/^\d{1,2}$/.test(i.s.trim())&&i.h>C.hn&&i.x<48&&!it.some(o=>o!==i&&o.x<M&&Math.abs(o.y-i.y)<2.5)).sort((a,b)=>a.y-b.y);
    nu.forEach((i,t)=>{const a=i.y-i.h-3,z0=nu[t+1]?nu[t+1].y-i.h-3:C.B,w=wd.filter(w=>w.y>a&&w.y<z0&&/[a-z]/.test(w.s));if(!w.length)return;const pa=it.find(o=>o.y>a&&o.y<z0&&o.x<M&&/^\s*\(A\)/.test(o.s))?.y??z0,z=Math.max(...w.map(x=>x.y),...C.gr[p].filter(r=>r[2]-r[0]<C.W*.8&&r[1]>a&&r[3]<pa&&Math.abs((r[0]+r[2])/2-M)<45).map(r=>r[3]))+5;for(let q=cr.length-1;q>=0;q--){const c=cr[q];if(c[0]>=z||c[1]<=a)continue;const n=[];if(a-c[0]>12)n.push([c[0],a]);if(c[1]-z>12)n.push([z,c[1]]);cr.splice(q,1,...n)}});
    let y=C.T;const Z=[];for(const x of cr){Z.push([y,x[0],0]);Z.push([x[0],x[1],1]);y=x[1]}Z.push([y,C.B,0]);
    // sobra sem texto atravessando o meio pertence às colunas vizinhas
@@ -49,18 +49,19 @@ function faixas(C){const M=C.W/2,F=C.F=[];C.fx={};const add=(p,b,c,y0,y1)=>{cons
    for(const z of N){if(z[1]-z[0]<3)continue;if(z[2]){add(p,b,0,z[0],z[1]);add(p,b,1,z[0],z[1])}else add(p,b,null,z[0],z[1]);b++}}}
  for(const i of C.it){const f=F.find(f=>f.p===i.p&&i.y>f.y0&&i.y<=f.y1+(f.larga?0:2)&&(f.larga||(f.k%2?i.x>M-8:i.x<=M-8)));i.k=f?f.k:-1}}
 // cabeçalho e rodapé: o mesmo texto, na mesma altura, em boa parte das páginas
-function faixa(C){const m={};for(const i of C.it)if((i.y<70||i.y>C.H-90)&&i.s.trim()){const k=Math.round(i.y/3)+'|'+i.s.trim().replace(/\d+/g,'#');(m[k]??={y:i.y,h:i.h,p:new Set}).p.add(i.p)}
+function faixa(C){const m={};for(const i of C.it)if((i.y<70||i.y>C.H-90)&&i.s.trim()&&!/^\([A-E]\)/.test(i.s.trim())&&!(i.y<70&&/^\d+$/.test(i.s.trim()))){const k=Math.round(i.y/3)+'|'+i.s.trim().replace(/\d+/g,'#');(m[k]??={y:i.y,h:i.h,p:new Set}).p.add(i.p)}
  const r=Object.values(m).filter(x=>x.p.size>=C.doc.numPages*.35),a=r.filter(x=>x.y<70).map(x=>x.y+x.h*.3),b=r.filter(x=>x.y>70).map(x=>x.y-x.h*1.1);C.T=Math.max(40,...a);C.B=Math.min(C.H-22,...b)}
 function divide(C,p){faixa(C);faixas(C);const l=C.it.filter(i=>i.k>0&&i.s.trim()).sort((a,b)=>a.k-b.k||(Math.abs(a.y-b.y)<2.5?a.x-b.x:a.y-b.y));
  // números impressos em dois pedaços ("3" e "5")
  for(let i=0;i<l.length-1;i++){const a=l[i],b=l[i+1];if(/^\d$/.test(a.s)&&/^\d$/.test(b.s)&&a.k===b.k&&Math.abs(a.y-b.y)<1&&b.x-a.x-a.w<1.5){a.s+=b.s;a.w=b.x+b.w-a.x;l.splice(i+1,1)}}
+ for(let i=0;i<l.length-1;i++){const a=l[i],b=l[i+1];if(/^\s*\([A-E]?$/.test(a.s)&&/^\([A-E]\)/.test((a.s+b.s).trim())&&a.k===b.k&&Math.abs(a.y-b.y)<1&&b.x-a.x<12){a.s=(a.s+b.s).trim();a.w=b.x+b.w-a.x;l.splice(i+1,1)}}
  C.l=l;const run=[];let r=null;
  l.forEach((i,j)=>{const m=i.s.match(/^\s*\(([A-E])\)/);if(!m)return;const n='ABCDE'.indexOf(m[1]);if(!n)r=[j];else if(r&&r.length===n)r.push(j);if(r?.length===5){run.push(r);r=null}});
- const so=j=>{const i=l[j],m=C.fx[i.k].x0-20;return i.h>9&&i.x-m<48&&!l.some((o,t)=>t!==j&&Math.abs(t-j)<8&&o.k===i.k&&Math.abs(o.y-i.y)<2.5)};
+ const so=j=>{const i=l[j],m=C.fx[i.k].x0-20;return i.h>C.hn&&i.x-m<48&&!l.some((o,t)=>t!==j&&Math.abs(t-j)<8&&o.k===i.k&&Math.abs(o.y-i.y)<2.5)};
  let ult=0,n=p.ini;const max=p.ini+p.gab.length;
  for(const a of run){let j=-1,num=n;
   for(let v=n;v<Math.min(n+3,max)&&j<0;v++){for(let t=ult;t<a[0];t++)if(l[t].s.trim()===String(v)&&so(t)){j=t;num=v;break}}
-  if(j<0)for(let t=a[0]-1;t>ult&&j<0;t--)if(l[t].s.trim()===String(n)&&l[t].h>9)j=t;
+  if(j<0)for(let t=a[0]-1;t>ult&&j<0;t--)if(l[t].s.trim()===String(n)&&l[t].h>C.hn)j=t;
   if(j<0)continue;
   const E=l[a[4]];let fim=a[4];for(let t=a[4]+1;t<l.length;t++){const o=l[t],u=l[fim];if(o.k!==u.k||o.y-u.y>Math.max(18,u.h*1.75)||/^RASCUNHO/i.test(o.s)||(o.s.trim()===String(num+1)&&so(t)))break;fim=t}
   {const y=a.map(t=>l[t]),g=y.slice(1).map((m,i)=>m.k===y[i].k?m.y-y[i].y:0).filter(Boolean);if(g.length&&Math.min(...g)>60)for(let t=fim+1;t<l.length&&l[t].k===E.k&&l[t].y<E.y+Math.max(...g)&&!(l[t].s.trim()===String(num+1)&&so(t))&&!/^\s*\(A\)/.test(l[t].s);t++)fim=t}
@@ -68,7 +69,7 @@ function divide(C,p){faixa(C);faixas(C);const l=C.it.filter(i=>i.k>0&&i.s.trim()
  // texto de apoio: o que fica entre o fim de uma questão e o número da seguinte
  let ap=null,d0=null;const D=C.disc||(()=>null);
  for(const q of Object.values(C.q).sort((a,b)=>a.n-b.n)){let t0=q.ant;if(q.n===p.ini){for(let t=q.j;t>0;t--)if(/L[ÍI]NGUA PORTUGUESA/i.test(l[t].s)){t0=t;break}}
-  const linhas=linhasDe(l.slice(t0,q.j)).filter(x=>{const s=x.map(i=>i.s).join('').trim();return s&&!/^(RASCUNHO|CONTINUA)/i.test(s)&&!(s===s.toUpperCase()&&/[A-ZÀ-Ú]{4}/.test(s)&&s.length<70)}),s=linhas.map(txtLinha).join(' '),d=window.DISCN?.(p,q.n);
+  const linhas=linhasDe(l.slice(t0,q.j)).filter(x=>{const s=x.map(i=>i.s).join('').trim();return s&&x[0].h<12.5&&!/^(RASCUNHO|CONTINUA)/i.test(s)&&!(s===s.toUpperCase()&&/[A-ZÀ-Ú]{4}/.test(s)&&s.length<70)}),s=linhas.map(txtLinha).join(' '),d=window.DISCN?.(p,q.n);
   if(d&&d0&&d!==d0)ap=null;if(d)d0=d;
   if(s.length>45){const f=linhas[0][0],m=s.match(/quest[õo]es\s+(?:de\s+)?(?:n[ºo°.]*s?\s*)?(\d+)\s*(a|e|à)\s*(?:n[ºo°.]*\s*)?(\d+)/i);
    ap={de:f,ate:l[q.j],a:m&&+m[3]>=q.n&&+m[3]<q.n+20?+m[3]:s.length<350?q.n:999}}
@@ -80,7 +81,7 @@ const ESC=()=>1.7*Math.min(2,Math.max(1.5,window.devicePixelRatio||1));
 function pagina(C,n){const g=C.pg[n];if(g)return g;const ks=Object.keys(C.pg);if(ks.length>5)delete C.pg[ks[0]];
  return C.pg[n]=(async()=>{const pg=await C.doc.getPage(n),e=ESC(),vp=pg.getViewport({scale:e}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp}).promise;
   const nome=f=>{try{return pg.commonObjs.get(f)?.name||''}catch{return''}};
-  return{c,x,e,nome,g:C.gr[n].filter(r=>r[3]>C.T&&r[1]<C.B&&(r[2]-r[0]>1||r[3]-r[1]>1)&&!(r[2]-r[0]<9&&r[3]-r[1]>14&&Math.abs((r[0]+r[2])/2-C.W/2)<9)&&r[3]-r[1]<C.H*.7&&!(r[2]-r[0]>C.W*.8&&r[3]-r[1]<6))}})()}
+  return{c,x,e,nome,g:C.gr[n].filter(r=>!(r[2]-r[0]<20&&r[3]-r[1]<16&&C.it.some(i=>i.p===n&&/^\s*\([A-E]\)/.test(i.s)&&Math.abs(i.x-r[0])<2.5&&i.y>r[1]&&i.y<r[3]+3))&&r[3]>C.T&&r[1]<C.B&&(r[2]-r[0]>1||r[3]-r[1]>1)&&!(r[2]-r[0]<9&&r[3]-r[1]>14&&Math.abs((r[0]+r[2])/2-C.W/2)<9)&&r[3]-r[1]<C.H*.7&&!(r[2]-r[0]>C.W*.8&&r[3]-r[1]<6))}})()}
 const topo=i=>i.y-i.h*.95;
 // recorta um trecho que pode atravessar colunas e páginas; tira as margens em branco
 async function recorta(C,de,ate,o={}){const out=[];for(const f of C.F){const k=f.k;if(k<de.k||k>ate.k)continue;const P=await pagina(C,f.p),{x,e}=P,L=f.x0,R=f.x1;
@@ -92,12 +93,12 @@ async function recorta(C,de,ate,o={}){const out=[];for(const f of C.F){const k=f
   if(o.sobe&&k===de.k)Y0=respiro(Y0);if(o.sobeFim&&k===ate.k)Y1=respiro(Y1);
   const H=Y1-Y0;if(H<4)continue;const c=document.createElement('canvas');c.width=W;c.height=H;const z=c.getContext('2d',{willReadFrequently:true});z.drawImage(P.c,X,Y0,W,H,0,0,W,H);
   for(const t of o.tapa||[])if(t.k===k){z.fillStyle='#fff';z.fillRect((t.x-1)*e-X,topo(t)*e-Y0-e,(t.w+1)*e,t.h*1.35*e)}
-  const im=z.getImageData(0,0,W,H).data;let a=0,b=H-1;while(a<H&&!cheia(im,W,a))a++;while(b>a&&!cheia(im,W,b))b--;if(b-a<3)continue;
+  const im=z.getImageData(0,0,W,H).data;let a=0,b=H-1;while(a<H&&!cheia(im,W,a))a++;while(b>a&&!cheia(im,W,b))b--;if(b-a<1)continue;
   let c0=W,c1=0;for(let l=a;l<=b;l++)for(let i=0;i<W;i++){const j=(l*W+i)*4;if(im[j]<200||im[j+1]<200||im[j+2]<200){if(i<c0)c0=i;if(i>c1)c1=i}}
   const m=Math.round(2*e);a=Math.max(0,a-m);b=Math.min(H-1,b+m);c0=Math.max(0,c0-m);c1=Math.min(W-1,c1+m);
   const r=document.createElement('canvas');r.width=c1-c0+1;r.height=b-a+1;const rz=r.getContext('2d');rz.drawImage(c,c0,a,r.width,r.height,0,0,r.width,r.height);
   // o branco do papel vira transparência, para o recorte assentar em qualquer tema
-  const id=rz.getImageData(0,0,r.width,r.height),d=id.data;for(let i=0;i<d.length;i+=4){const v=255-Math.min(d[i],d[i+1],d[i+2]);if(v)for(let j=0;j<3;j++)d[i+j]=(d[i+j]-255+v)*255/v;d[i+3]=v}rz.putImageData(id,0,0);r.style.width=(r.width/e*1.7).toFixed(1)+'px';out.push(r)}
+  const id=rz.getImageData(0,0,r.width,r.height),d=id.data;for(let i=0;i<d.length;i+=4){const v=255-Math.min(d[i],d[i+1],d[i+2]);if(v)for(let j=0;j<3;j++)d[i+j]=(d[i+j]-255+v)*255/v;d[i+3]=Math.min(255,v*1.3)}rz.putImageData(id,0,0);r.style.width=(r.width/e*1.7).toFixed(1)+'px';out.push(r)}
  return out}
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 // vira texto do site só quando nada se perde: sem figura, traço, expoente, tabela ou símbolo estranho
@@ -112,11 +113,14 @@ async function texto(C,l){
   let s='',f=null,ab='';for(const i of x){const no=P.nome(i.f);if(/[\uE000-\uF8FF\uFFFD\u0000-\u001f]/.test(i.s)||/symbol|math|cmsy|cmmi|wingd|mt-?extra/i.test(no)||Math.abs(i.h-h)>h*.12)return null;if(f!=null&&i.x-f>26)return null;
    const t=/bold|black|heavy/i.test(no)?'b':/ital|obli/i.test(no)?'i':'';let e=esc(i.s);if(i.su)e=`<${i.su}>${e.trim()}</${i.su}>`;if(f!=null&&i.x-f>i.h*.18&&!/\s$/.test(s.replace(/<[^>]+>/g,''))&&!/^\s/.test(i.s))s+=' ';if(t!==ab){if(ab)s+=`</${ab}>`;if(t)s+=`<${t}>`;ab=t}s+=e;f=i.x+i.w}if(ab)s+=`</${ab}>`;
   V.push({s:s.replace(/\s+/g,' ').trim(),x:i0.x,f,y:i0.y,k:i0.k,h})}
- const dir=k=>C.fx[k].x1-8,O=[];V.forEach((v,i)=>{const a=V[i-1],pl=v.s.replace(/<[^>]+>/g,'');
+ const dir=k=>C.fx[k].x1-8,O=[],LI=/^(?:[•●▪*-]\s|(?:I{1,3}|IV|V|VI)\s*[-–—.)])/;let ls=null;V.forEach((v,i)=>{const a=V[i-1],pl=v.s.replace(/<[^>]+>/g,'');
   const mg=Math.min(...V.filter(o=>o.k===v.k).map(o=>o.x));
   const cont=a&&!(/^[•●▪*-]\s/.test(pl)||/^(I{1,3}|IV|V|VI)\s*[-–—.)]/.test(pl))&&(/[a-zà-ú]-$/i.test(a.s)||(/^[a-zà-ú]/.test(pl)&&!/[.:;?!]$/.test(a.s.replace(/<[^>]+>/g,''))));
   const novo=!a||!cont&&((a.k===v.k&&a.x-mg>18&&v.x-mg<3&&a.f<dir(a.k)-18)||(a.k===v.k&&v.y-a.y>v.h*1.75)||(v.x-mg>7&&!(a&&a.k===v.k&&Math.abs(a.x-v.x)<2))||/^(I{1,3}|IV|V|VI)\s*[-–—.)]/.test(pl)||/^[•●▪*-]\s/.test(pl)||(a.f<dir(a.k)-Math.max(22,50)&&/[.:;?!”"»)]$/.test(a.s.replace(/<[^>]+>/g,''))));
-  if(novo)O.push(v.s);else{const u=O.length-1;O[u]=/[a-zà-ú] ?-$/i.test(O[u])&&/^[a-zà-ú]/.test(v.s)?O[u].replace(/ ?-$/,'')+v.s:O[u]+' '+v.s}});
+  // item de lista com recuo: a continuação fica recuada; voltou à margem, acabou a lista
+  let nv=novo;if(LI.test(pl))nv=true;else if(ls&&a.k===v.k&&v.k===ls.k){if(v.x>ls.x+3){nv=false;ls.rec=true}else if(ls.rec)nv=!/[a-zà-ú] ?-$/i.test(a.s)}
+  if(nv)ls=LI.test(pl)?{x:v.x,k:v.k}:null;
+  if(nv)O.push(v.s);else{const u=O.length-1;O[u]=/[a-zà-ú] ?-$/i.test(O[u])&&/^[a-zà-ú]/.test(v.s)?O[u].replace(/ ?-$/,'')+v.s:O[u]+' '+v.s}});
  return O.map(s=>s.replace(/<\/([bi])> <\1>/g,' ')).map(s=>`<p>${s}</p>`).join('')}
 // há figura, tabela ou traço dentro do trecho?
 async function figura(C,de,ate){for(const f of C.F){const k=f.k;if(k<de.k||k>ate.k)continue;const P=await pagina(C,f.p),y0=k===de.k?de.y:f.y0,y1=k===ate.k?ate.y:f.y1;if(P.g.some(r=>(r[2]-r[0]>8||r[3]-r[1]>8)&&r[2]>f.x0+4&&r[0]<f.x1-4&&r[1]<y1-4&&r[3]>y0+4))return true}return false}
@@ -136,10 +140,12 @@ async function questao(p,n,papel){const C=await abre(p),A=C.alt,q=C.q[A?+A.m[n-p
   if(G.length){const x=Math.min(...G.map(r=>r[0])),ok=mk.every((m,i)=>{const o=l.slice(m.j,(mk[i+1]?.j??q.fim+1)).filter(o=>o.x<x-2);return(o.length>1||o[0].w>m.w+4)&&o.every(o=>(o.x===m.x&&o.w<=m.w?0:o.x+o.w)<x+1)});
    if(ok){xs=x;const b=Math.max(...G.map(r=>r[3])),t=Math.min(...G.map(r=>r[1]));lado=await recorta(C,{k:mk[0].k,y:t-3},{k:mk[0].k,y:Math.max(b,...l.filter(o=>o.k===mk[0].k&&o.x>=x-2&&o.y>t&&o.y<=b).map(o=>o.y))+4},{x0:x-3})}}}
  const enun=h?{h}:{c:await(recorta(C,ini,{k:mk[0].k,y:cor[0]??cima.get(mk[0])},{sobeFim:!alta}))};enun.t=plano(en);enun.x=lado;
+ // a última alternativa pode terminar em figura
+ const PE=(await pagina(C,mk[4].p)).g.filter(r=>mk[4].k===ult.k&&r[1]<ult.y+4&&r[3]>topo(mk[4])&&r[0]>mk[4].x&&r[2]<C.fx[ult.k].x1+4&&r[3]-r[1]>6&&r[3]<mk[4].y+90),base=Math.max(ult.y+ult.h*.9,...PE.map(r=>r[3]+2));
  const alt=[];for(let i=0;i<5;i++){const m=mk[i],par=mk[i+1]&&mk[i+1].k===m.k&&Math.abs(mk[i+1].y-m.y)<3?mk[i+1]:null,px=mk.find((o,t)=>t>i&&(o.k!==m.k||o.y>m.y+3)),pd=mk[i-1]&&mk[i-1].k===m.k&&Math.abs(mk[i-1].y-m.y)<3;
   const its=l.slice(m.j,i<4?mk[i+1].j:q.fim+1).map((o,t)=>t?o:{...o,s:o.s.replace(/^\s*\([A-E]\)\s*/,''),x:o.x+(o.w>m.w?m.w+2:0),w:Math.max(0,o.w-m.w-2)}).filter(o=>o.s.trim()&&(xs==null||o.x<xs-2));
   let ht=!papel&&!par&&!pd&&!alta&&its.length&&(xs!=null||!await figura(C,{k:m.k,y:topo(m)},px?{k:px.k,y:topo(px)}:{k:ult.k,y:ult.y+4}))?await texto(C,its):null;
-  alt.push({m,its,h:ht,fim:px?(alta&&px.k!==m.k?{k:m.k,y:C.fx[m.k].y1}:{k:px.k,y:cor[i+1]??cima.get(px)}):{k:ult.k,y:ult.y+ult.h*.9},de:{k:m.k,y:cor[i]??cima.get(m)},o:{sobe:!alta,sobeFim:!!px&&!alta,tapa:[m],...(pd?{x0:m.x-1}:{}),...(par?{x1:par.x-2}:xs!=null?{x1:xs-3}:{})}})}
+  alt.push({m,its,h:ht,fim:px?(alta&&px.k!==m.k?{k:m.k,y:C.fx[m.k].y1}:{k:px.k,y:cor[i+1]??cima.get(px)}):{k:ult.k,y:base},de:{k:m.k,y:cor[i]??cima.get(m)},o:{sobe:!alta,sobeFim:!!px&&!alta,tapa:[m],...(pd?{x0:m.x-1}:{}),...(par?{x1:par.x-2}:xs!=null?{x1:xs-3}:{})}})}
  const todas=alt.every(a=>a.h);
  const R=[];for(const a of alt)R.push({h:todas?a.h.replace(/^<p>|<\/p>$/g,'').replace(/<\/p><p>/g,'<br>'):'',c:todas?null:await recorta(C,a.de,a.fim,a.o),t:plano(a.its)});
  const ap=q.ap?await recorta(C,{k:q.ap.de.k,y:topo(q.ap.de)-2},{k:q.ap.ate.k,y:topo(q.ap.ate)-2}):null;

@@ -220,7 +220,7 @@ window.DISCN=(p,n)=>QI[p.id+'-'+n]?.d||null;
 const fora=new Set(window.claude?.use?PROVAS.map(p=>p.id):['a23','be23']);
 for(const id of [...fora])window.CADERNO.tem({id}).then(t=>{if(t)fora.delete(id)});
 const prova0=()=>!fora.has('a23')||Q.some(q=>q.p.id==='a23'&&S.ans[q.id])?'a23':'a21';
-let F={p:prova0(),d:'',t:'',s:'todas'},cur=null,redo=new Set,sel=null,papel=false,apoio=true,simN=null;const corte={};
+let F={p:prova0(),d:'',t:'',s:'todas'},cur=null,redo=new Set,sel=null,papel=false,apoio=false,simN=null;const corte={};
 const guard=q=>RESERVA.includes(q.p.id)&&!S.ans[q.id]&&!S.sims.some(x=>x.p===q.p.id);
 const lista=()=>{const l=lista0();return F.p||!fora.size?l:[...l.filter(q=>!fora.has(q.p.id)),...l.filter(q=>fora.has(q.p.id))]};
 const lista0=()=>F.s==='rev'?Q.filter(q=>redo.has(q.id)):Q.filter(q=>(F.p?q.p.id===F.p:!guard(q))&&(!F.d||q.d===F.d)&&(!F.t||q.t===F.t)&&(F.s==='todas'||(F.s==='nova'?!S.ans[q.id]||q.id===cur:S.ans[q.id]&&!S.ans[q.id][2]&&val(q)||q.id===cur)));
