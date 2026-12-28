@@ -6,7 +6,6 @@ const LIB='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/',QC='https://
 // Conferido com o gabarito oficial dos dois cadernos: as 70 respostas batem (na C, a 28 é a anulada).
 const ALT={b23:{u:QC+'95912/cesgranrio-2023-banco-do-brasil-agente-comercial-prova-b-prova.pdf',l:'DEBAC',m:'2,1,3,5,4,7,6,8,10,9,11,12,14,15,13,18,17,16,20,19,22,21,23,25,24,26,28,27,30,29,32,31,33,35,34,37,36,38,40,39,41,43,42,47,44,45,46,50,49,48,52,53,51,55,54,56,57,59,60,58,64,63,61,62,66,65,68,67,70,69'.split(',')},
  c23:{u:QC+'95913/cesgranrio-2023-banco-do-brasil-agente-comercial-prova-c-prova.pdf',l:'EDABC',m:'2,1,5,4,3,7,8,6,9,10,12,11,14,13,15,17,16,18,20,19,23,21,22,25,24,27,26,30,29,28,33,34,31,32,36,37,35,39,38,40,43,42,41,45,46,44,47,50,48,49,52,53,54,51,55,56,57,58,60,59,63,61,62,65,66,64,68,67,70,69'.split(',')}};
-const SEM_REDE=['a23','be23']; // os sites dessas provas não deixam outra página ler o arquivo
 let lib;
 const pdfjs=()=>lib||=new Promise((ok,no)=>{if(window.pdfjsLib)return ok(window.pdfjsLib);const s=document.createElement('script');s.src=LIB+'pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=LIB+'pdf.worker.min.js';ok(pdfjsLib)};s.onerror=()=>{lib=null;no(Error('rede'))};document.head.append(s)});
 const base=()=>new Promise((ok,no)=>{const r=indexedDB.open('estudo-bb-cadernos',1);r.onupgradeneeded=()=>r.result.createObjectStore('pdf');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
@@ -14,7 +13,7 @@ const idb=async(modo,f)=>{try{const d=await base();return await new Promise((ok,
 const guarda=(id,b)=>idb('readwrite',s=>s.put(b,id)),pega=id=>idb('readonly',s=>s.get(id));
 const mem={};
 function abre(p){return mem[p.id]||=(async()=>{let b=await pega(p.id),novo=false;
- if(!b){if(SEM_REDE.includes(p.id))throw Error('arquivo');let r;try{r=await fetch(ALT[p.id]?.u||p.pdf)}catch{throw Error('arquivo')}if(!r.ok)throw Error('arquivo');b=await r.arrayBuffer();novo=true}
+ if(!b){let r;try{r=await fetch(ALT[p.id]?.u||p.pdf)}catch{throw Error('arquivo')}if(!r.ok)throw Error('arquivo');b=await r.arrayBuffer();novo=true}
  const c=await le(p,b.slice(0));if(novo)guarda(p.id,b);return c})().catch(e=>{delete mem[p.id];throw e})}
 // arquivo escolhido por quem estuda: só entra se for mesmo o caderno esperado
 async function usa(p,file){const b=await file.arrayBuffer();let c;try{c=await le(p,b.slice(0))}catch(e){throw Error(e.message==='outro'?'outro':'ilegivel')}await guarda(p.id,b);mem[p.id]=Promise.resolve(c);return c}
@@ -152,5 +151,5 @@ async function questao(p,n,papel){const C=await abre(p),A=C.alt,q=C.q[A?+A.m[n-p
  const R=[];for(const a of alt)R.push({h:todas?a.h.replace(/^<p>|<\/p>$/g,'').replace(/<\/p><p>/g,'<br>'):'',c:todas?null:await recorta(C,a.de,a.fim,a.o),t:plano(a.ler)});
  const ap=q.ap?await recorta(C,{k:q.ap.de.k,y:topo(q.ap.de)-2},{k:q.ap.ate.k,y:topo(q.ap.ate)-2}):null;
  return{enun,alt:A?[...A.l].map(x=>R['ABCDE'.indexOf(x)]):R,ap,recorte:!h||!todas,num:q.n}}
-window.CADERNO={abre,usa,questao,tem:async p=>!!(await pega(p.id)),semRede:id=>SEM_REDE.includes(id)};
+window.CADERNO={abre,usa,questao,tem:async p=>!!(await pega(p.id))};
 }

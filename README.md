@@ -34,6 +34,6 @@ Ao mudar `firestore.rules`, publique o texto também no console do Firebase, por
 
 ## Questões na tela
 
-`caderno.js` usa o pdf.js. O PDF fica guardado no IndexedDB do navegador depois da primeira vez. Texto simples vira texto do site; fórmula, tabela, figura e palavra sublinhada viram recorte da página. As provas `a23` e `be23` pedem o arquivo uma vez, porque os sites delas não liberam a leitura. Em `b23` e `c23` o PDF aberto é o do caderno 1, e um mapa conferido com os gabaritos oficiais ajusta número e letras.
+`caderno.js` usa o pdf.js. O PDF fica guardado no IndexedDB do navegador depois da primeira vez. Texto simples vira texto do site; fórmula, tabela, figura e palavra sublinhada viram recorte da página. Em `b23` e `c23` o PDF aberto é o do caderno 1, e um mapa conferido com os gabaritos oficiais ajusta número e letras.
 
 O identificador de cada questão (`prova-número`) não pode mudar, porque o progresso salvo depende dele.

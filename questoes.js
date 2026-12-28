@@ -2,7 +2,7 @@
 // O enunciado não é reproduzido: a pessoa abre o caderno original e marca a letra aqui.
 const PROVAS = [
 {id:'a23',nome:'BB 2023, prova A',curto:'2023 A',data:'23/04/2023',tipo:'Caderno gabarito 1',bb:true,ini:1,
-pdf:'https://cdn.direcaoconcursos.com.br/uploads/2023/04/PROVA-A-AGENTE-COMERCIAL-GABARITO-1.pdf',
+pdf:'https://arquivos.qconcursos.com/prova/arquivo_prova/93359/cesgranrio-2023-banco-do-brasil-escriturario-agente-comercial-prova-a-prova.pdf',
 gpdf:'https://d176ag6w8jsbr9.cloudfront.net/uploads/240423-upload-gabarito-bb-agente-comercial.pdf',
 status:'Gabarito definitivo de 12/05/2023, igual em duas fontes. A questão 33 foi anulada.',
 gab:'BBECADBEDCBCEEBDBEDACABDEACDBDABXDCBAAEBBAABCDEDDBADEBDDBDCAEDCDBAAECB',
@@ -838,7 +838,7 @@ div|Medidas que corrigem desigualdade racial|Afirmativas.
 lbi|Conduta que tira direitos da pessoa com deficiência|Discriminação.`},
 
 {id:'be23',nome:'Banestes 2023, técnico bancário (FGV)',curto:'Banestes 2023',data:'05/03/2023',tipo:'Prova tipo 1, branca',bb:false,ini:1,
-pdf:'https://conhecimento.fgv.br/sites/default/files/concursos/cnm201-tecnico-bancariocnm201-tipo-1.pdf',
+pdf:'https://arquivos.qconcursos.com/prova/arquivo_prova/92021/fgv-2023-banestes-tecnico-bancario-prova.pdf',
 gpdf:'https://capriatacursos.com.br/wp-content/uploads/2026/10/Gabarito-BANESTES-2024.pdf',
 status:'Gabarito definitivo da FGV, com a correção feita depois nas questões 1 e 4. Anuladas: 4, 16, 43 e 46.',
 gab:'EDAXCEECBBDADAEXBCABBDCEBCEADCBBABCAACBCDEXADXDBDCEBCDACCEEDBEDAAECBAD',
