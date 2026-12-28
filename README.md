@@ -4,7 +4,7 @@ Plataforma de estudo para o concurso do Banco do Brasil: cronograma que se adapt
 
 Endereço: https://devmatheusfelipe.github.io/estudo-bb/
 
-Material independente, sem ligação com o Banco do Brasil, com as bancas ou com cursos. Os enunciados não são reproduzidos: a página leva ao caderno original e traz só a análise.
+Material independente, sem ligação com o Banco do Brasil, com as bancas ou com cursos. O texto das provas não fica neste repositório: o navegador abre o PDF original, acha a questão pela posição do texto e mostra enunciado e alternativas na tela. Aqui ficam só o gabarito e a análise.
 
 ## Arquivos
 
@@ -15,11 +15,12 @@ Material independente, sem ligação com o Banco do Brasil, com as bancas ou com
 | `estrategia.js` | Metas, fases, intervalos de revisão e ordem dos simulados |
 | `materiais.js` | Resumos, panorama, previsão e fontes |
 | `questoes.js` | Provas, gabaritos e análise de cada questão |
+| `caderno.js` | Leitura do PDF original e montagem da questão na tela |
 | `conta.js` | Login, confirmação de e-mail e conexão com o banco |
 | `firestore.rules` | Regras de segurança do banco |
 | `acao.html` | Página de retorno dos e-mails de conta |
 
-Não há etapa de build. Ao mudar um `.js`, troque também o `?v=` dele em `index.html`, para o navegador não usar a cópia antiga. Para testar: `python3 -m http.server` na pasta.
+Não há etapa de build. Para testar: `python3 -m http.server` na pasta.
 
 ## Como o cronograma se adapta
 
@@ -30,5 +31,9 @@ O plano cobre hoje e os seis dias seguintes e é refeito a cada dia. Os dias à 
 Mesmo método do `vade-mecum-oab`: Firebase Authentication com e-mail e senha, confirmação de e-mail e Cloud Firestore em São Paulo. O projeto do Firebase é separado. Cada conta grava um único documento, `data/users/{uid}/estado`, e as regras só deixam a própria pessoa ler e gravar. A configuração em `conta.js` é pública por natureza; quem protege os dados são as regras.
 
 Ao mudar `firestore.rules`, publique o texto também no console do Firebase, porque o GitHub não faz isso sozinho.
+
+## Questões na tela
+
+`caderno.js` usa o pdf.js. O PDF fica guardado no IndexedDB do navegador depois da primeira vez. Texto simples vira texto do site; fórmula, tabela, figura e palavra sublinhada viram recorte da página. As provas `a23` e `be23` pedem o arquivo uma vez, porque os sites delas não liberam a leitura. Em `b23` e `c23` o PDF aberto é o do caderno 1, e um mapa conferido com os gabaritos oficiais ajusta número e letras.
 
 O identificador de cada questão (`prova-número`) não pode mudar, porque o progresso salvo depende dele.
