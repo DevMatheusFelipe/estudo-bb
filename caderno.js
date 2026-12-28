@@ -13,6 +13,7 @@ const idb=async(modo,f)=>{try{const d=await base();return await new Promise((ok,
 const guarda=(id,b)=>idb('readwrite',s=>s.put(b,id)),pega=id=>idb('readonly',s=>s.get(id));
 const mem={};
 function abre(p){return mem[p.id]||=(async()=>{let b=await pega(p.id),novo=false;
+ if(!b&&window.COFRE){b=await window.COFRE.le(p.id);novo=!!b}
  if(!b){let r;try{r=await fetch(ALT[p.id]?.u||p.pdf)}catch{throw Error('arquivo')}if(!r.ok)throw Error('arquivo');b=await r.arrayBuffer();novo=true}
  const c=await le(p,b.slice(0));if(novo)guarda(p.id,b);return c})().catch(e=>{delete mem[p.id];throw e})}
 // arquivo escolhido por quem estuda: só entra se for mesmo o caderno esperado
@@ -151,5 +152,7 @@ async function questao(p,n,papel){const C=await abre(p),A=C.alt,q=C.q[A?+A.m[n-p
  const R=[];for(const a of alt)R.push({h:todas?a.h.replace(/^<p>|<\/p>$/g,'').replace(/<\/p><p>/g,'<br>'):'',c:todas?null:await recorta(C,a.de,a.fim,a.o),t:plano(a.ler)});
  const ap=q.ap?await recorta(C,{k:q.ap.de.k,y:topo(q.ap.de)-2},{k:q.ap.ate.k,y:topo(q.ap.ate)-2}):null;
  return{enun,alt:A?[...A.l].map(x=>R['ABCDE'.indexOf(x)]):R,ap,recorte:!h||!todas,num:q.n}}
-window.CADERNO={abre,usa,questao,tem:async p=>!!(await pega(p.id))};
+// bytes do PDF, para o site entregar à cópia aberta dentro do Claude
+const bytes=async p=>{const b=await pega(p.id);if(b)return b;const r=await fetch(ALT[p.id]?.u||p.pdf);if(!r.ok)throw Error('rede');const x=await r.arrayBuffer();guarda(p.id,x);return x};
+window.CADERNO={bytes,abre,usa,questao,tem:async p=>!!(await pega(p.id))};
 }
